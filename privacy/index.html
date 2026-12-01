@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy Policy — Datics Consulting</title>
+<meta name="description" content="How Nguyen Industries GmbH (Datics Consulting) processes personal data on this website.">
+<link href="../fonts/inter.css" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="../favicon-dark.svg">
+<style>
+  :root{
+    --ink:#101828;
+    --ink-soft:#475569;
+    --bg:#FFFFFF;
+    --bg-deep:#0B1520;
+    --surface:#F6F8FA;
+    --border:#E4E9EF;
+    --accent:#1E5F74;
+    --accent-deep:#123C49;
+    --inverse-soft:#9FB4BC;
+    --accent-bright:#5FB3B3;
+    --max:920px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    color:var(--ink);
+    background:var(--bg);
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;}
+  img,svg{max-width:100%;height:auto;display:block;}
+
+  /* ---------- NAV ---------- */
+  header.nav{
+    position:sticky; top:0; z-index:50;
+    background:rgba(11,21,32,0.92);
+    backdrop-filter:saturate(140%) blur(8px);
+    border-bottom:1px solid rgba(255,255,255,0.08);
+  }
+  .nav-inner{
+    max-width:1120px; margin:0 auto;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 32px;
+  }
+  .wordmark{
+    color:#fff; text-decoration:none;
+    display:flex; align-items:center; gap:8px;
+  }
+  .wordmark .word{font-weight:800; letter-spacing:-0.01em; font-size:16.5px; color:#fff;}
+  .wordmark .word span{color:var(--inverse-soft); font-weight:500;}
+  nav.links{display:flex; gap:30px; align-items:center;}
+  nav.links a{
+    color:var(--inverse-soft); text-decoration:none; font-size:14px; font-weight:500;
+    transition:color .15s ease;
+  }
+  nav.links a:hover{color:#fff;}
+  /* Resources dropdown */
+  .nav-dropdown{position:relative;}
+  .nav-dropdown-trigger{
+    background:none; border:none; cursor:pointer; padding:0;
+    display:inline-flex; align-items:center; gap:6px;
+    color:var(--inverse-soft); font-size:14px; font-weight:500; font-family:inherit;
+  }
+  .nav-dropdown-trigger:hover, .nav-dropdown.open .nav-dropdown-trigger{color:#fff;}
+  .nav-dropdown-caret{transition:transform .15s ease; flex-shrink:0;}
+  .nav-dropdown.open .nav-dropdown-caret{transform:rotate(180deg);}
+  .nav-dropdown-menu{
+    position:absolute; top:100%; left:50%; transform:translateX(-50%);
+    padding-top:16px; /* bridges trigger-to-menu gap so hover doesn't drop */
+    display:none;
+    z-index:60;
+  }
+  .nav-dropdown.open .nav-dropdown-menu{display:block;}
+  .nav-dropdown-menu-inner{
+    background:#111F2E; border:1px solid #1E2E3D; border-radius:10px;
+    padding:8px; min-width:190px;
+    display:flex; flex-direction:column; gap:2px;
+    box-shadow:0 16px 36px rgba(0,0,0,0.4);
+  }
+  .nav-dropdown-menu a{
+    color:var(--inverse-soft); font-size:14px; font-weight:500; text-decoration:none;
+    padding:9px 12px; border-radius:6px; display:block;
+  }
+  .nav-dropdown-menu a:hover{background:rgba(255,255,255,0.07); color:#fff;}
+  @media (hover:hover){
+    .nav-dropdown:hover .nav-dropdown-menu{display:block;}
+    .nav-dropdown:hover .nav-dropdown-caret{transform:rotate(180deg);}
+  }
+
+  .nav-cta{
+    display:inline-flex; align-items:center; gap:8px;
+    background:var(--accent-bright); color:#08222A !important; padding:13px 24px;
+    border-radius:9px; font-size:14.5px; font-weight:600; text-decoration:none;
+  }
+  .nav-cta:hover{background:#4FA0A0;}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    background:
+      radial-gradient(1100px 480px at 15% -10%, rgba(30,95,116,0.35), transparent 60%),
+      var(--bg-deep);
+    color:#fff;
+    padding:76px 28px 64px;
+  }
+  .hero-inner{max-width:var(--max); margin:0 auto;}
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-size:12.5px; font-weight:700; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--inverse-soft);
+    border:1px solid rgba(255,255,255,0.18);
+    padding:6px 12px; border-radius:100px;
+    margin-bottom:22px;
+  }
+  .eyebrow::before{content:""; width:6px; height:6px; border-radius:50%; background:#5FB3B3;}
+  h1{
+    font-size:clamp(30px, 4.4vw, 46px);
+    line-height:1.14;
+    letter-spacing:-0.02em;
+    font-weight:800;
+    margin:0 0 20px;
+    max-width:16ch;
+  }
+  .hero-sub{
+    font-size:18px; color:var(--inverse-soft); max-width:58ch; margin:0; font-weight:400;
+  }
+
+  /* ---------- LAYOUT ---------- */
+  main{max-width:var(--max); margin:0 auto; padding:16px 28px 72px;}
+  main section{margin:48px 0;}
+  h2{
+    font-size:22px; font-weight:800; letter-spacing:-0.01em; color:var(--ink);
+    margin:0 0 14px; scroll-margin-top:90px;
+  }
+  h3{font-size:16.5px; font-weight:700; margin:24px 0 8px;}
+  p, li{font-size:16px; color:#2B3646;}
+  p{margin:0 0 14px;}
+  ul{margin:0 0 14px; padding-left:22px;}
+  li{margin-bottom:6px;}
+  .address{
+    background:var(--surface); border:1px solid var(--border); border-radius:10px;
+    padding:18px 20px; margin:0 0 14px;
+  }
+  .updated{font-size:14px; color:var(--ink-soft);}
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    background:var(--bg-deep); color:var(--inverse-soft);
+    padding:32px 0;
+  }
+  .footer-inner{
+    max-width:1120px; margin:0 auto; padding:0 32px;
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;
+  }
+  .footer-brand{display:flex; align-items:center; gap:8px; text-decoration:none;}
+  .footer-brand .word{font-weight:800; font-size:15px; color:#fff; letter-spacing:-0.01em;}
+  .footer-brand .word span{color:var(--inverse-soft); font-weight:500;}
+  .footer-copy{font-size:0.78rem; letter-spacing:.05em; color:var(--inverse-soft); text-transform:uppercase; font-weight:600;}
+
+  @media (max-width:640px){
+    nav.links{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a class="wordmark" href="https://datics.consulting/">
+      <svg viewBox="0 0 30 34" width="20" height="24" style="display:block;">
+        <rect x="2" y="2" width="6" height="6" fill="#FFFFFF"></rect>
+        <rect x="12" y="2" width="6" height="6" fill="#FFFFFF"></rect>
+        <rect x="2" y="10" width="6" height="6" fill="#FFFFFF"></rect>
+        <rect x="22" y="10" width="6" height="6" fill="#FFFFFF"></rect>
+        <rect x="2" y="18" width="6" height="6" fill="#FFFFFF"></rect>
+        <rect x="22" y="18" width="6" height="6" fill="#FFFFFF"></rect>
+        <rect x="2" y="26" width="6" height="6" fill="#FFFFFF"></rect>
+        <rect x="12" y="26" width="6" height="6" fill="#5FB3B3"></rect>
+      </svg>
+      <span class="word">Datics <span>Consulting</span></span>
+    </a>
+    <nav class="links">
+      <a href="https://datics.consulting/#who">Who we help</a>
+      <a href="https://datics.consulting/#services">What we do</a>
+    <div class="nav-dropdown">
+      <button type="button" class="nav-dropdown-trigger" aria-haspopup="true" aria-expanded="false">
+        Resources
+        <svg class="nav-dropdown-caret" width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="nav-dropdown-menu">
+        <div class="nav-dropdown-menu-inner">
+          <a href="../case-studies/">Case Studies</a>
+          <a href="../articles/">Articles</a>
+        </div>
+      </div>
+    </div>
+    </nav>
+    <a class="nav-cta" href="mailto:info@datics-consulting.com?subject=Inquiry%20via%20Datics%20website">Get in touch</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <span class="eyebrow">Legal</span>
+    <h1>Privacy Policy</h1>
+    <p class="hero-sub">Datenschutzerklärung — how we handle personal data when you visit this website or contact us.</p>
+  </div>
+</section>
+
+<main>
+
+  <section>
+    <h2>1. Controller</h2>
+    <p>The controller responsible for data processing on this website within the meaning of the General Data Protection Regulation (GDPR) is:</p>
+    <div class="address">
+      <strong>Nguyen Industries GmbH</strong> (operating as Datics Consulting)<br>
+      Managing Director: Minh Tuan Nguyen<br>
+      Franz-Werfel-Str. 5, 85055 Ingolstadt, Germany<br>
+      Email: <a href="mailto:info@datics-consulting.com">info@datics-consulting.com</a>
+    </div>
+  </section>
+
+  <section>
+    <h2>2. Overview</h2>
+    <p>This website is purely informational. We do not use cookies, analytics, tracking or advertising tools, social media plugins or embedded third-party content. All fonts and images are served from our own web space, so simply viewing the site does not transmit data to third parties other than our hosting provider.</p>
+    <p>Personal data is processed only in the following cases.</p>
+  </section>
+
+  <section>
+    <h2>3. Hosting and server log files</h2>
+    <p>This website is hosted on GitHub Pages, a service of GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA. When you visit the website, GitHub's servers automatically record technical information that your browser transmits (server log files):</p>
+    <ul>
+      <li>IP address of the requesting device</li>
+      <li>date and time of the request</li>
+      <li>requested page or file</li>
+      <li>referrer URL (the page you came from)</li>
+      <li>browser type and version, operating system</li>
+    </ul>
+    <p>This data is needed to deliver the website, to ensure its stability and security, and to detect and defend against attacks. The legal basis is Art. 6(1)(f) GDPR; our legitimate interest lies in the secure and error-free operation of the website. We do not combine the log data with other data sources; GitHub stores it according to its own retention periods.</p>
+    <p>Data may be transferred to the USA in this process. GitHub, Inc. is certified under the EU-U.S. Data Privacy Framework, on the basis of which the European Commission has found an adequate level of data protection (Art. 45 GDPR). Further information: <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub General Privacy Statement</a>.</p>
+  </section>
+
+  <section>
+    <h2>4. Contact by email</h2>
+    <p>If you contact us by email, we process the data you provide (such as your name, email address and the content of your message) to handle your inquiry and any follow-up questions. The legal basis is Art. 6(1)(b) GDPR where your inquiry relates to a contract or pre-contractual steps, and otherwise Art. 6(1)(f) GDPR, based on our legitimate interest in responding to inquiries.</p>
+    <p>Our email is provided by Microsoft Ireland Operations Ltd., One Microsoft Place, South County Business Park, Leopardstown, Dublin 18, Ireland (Microsoft 365), on the basis of a data processing agreement under Art. 28 GDPR. It cannot be ruled out that data is also processed by Microsoft Corporation in the USA. Microsoft Corporation is certified under the EU-U.S. Data Privacy Framework, on the basis of which the European Commission has found an adequate level of data protection (Art. 45 GDPR).</p>
+    <p>We delete your data once your inquiry has been fully handled, unless statutory retention obligations apply (for example, for business correspondence under German commercial and tax law, generally six or ten years).</p>
+  </section>
+
+  <section>
+    <h2>5. Booking a call via Calendly</h2>
+    <p>Our website links to the scheduling service Calendly (Calendly LLC, USA). The link is a plain hyperlink — no data is transmitted to Calendly when you visit our website. Only if you click the link and book an appointment does Calendly process the data you enter there. Calendly's own privacy policy applies: <a href="https://calendly.com/privacy" target="_blank" rel="noopener">calendly.com/privacy</a>.</p>
+    <p>We use the booking details you provide to prepare for and hold the appointment. The legal basis is Art. 6(1)(b) GDPR (pre-contractual steps at your request) and Art. 6(1)(f) GDPR (our legitimate interest in efficient appointment scheduling).</p>
+  </section>
+
+  <section>
+    <h2>6. Encryption</h2>
+    <p>This website uses TLS encryption (recognisable by "https://" in the browser's address bar) to protect data transmitted between your browser and our server.</p>
+  </section>
+
+  <section>
+    <h2>7. Your rights</h2>
+    <p>You have the following rights regarding your personal data:</p>
+    <ul>
+      <li>right of access (Art. 15 GDPR)</li>
+      <li>right to rectification (Art. 16 GDPR)</li>
+      <li>right to erasure (Art. 17 GDPR)</li>
+      <li>right to restriction of processing (Art. 18 GDPR)</li>
+      <li>right to data portability (Art. 20 GDPR)</li>
+    </ul>
+    <h3>Right to object (Art. 21 GDPR)</h3>
+    <p>Where we process data on the basis of Art. 6(1)(f) GDPR, you have the right to object to this processing at any time on grounds relating to your particular situation. We will then stop processing your data unless we can demonstrate compelling legitimate grounds that override your interests, rights and freedoms, or the processing serves to establish, exercise or defend legal claims.</p>
+    <p>To exercise any of these rights, simply email us at <a href="mailto:info@datics-consulting.com">info@datics-consulting.com</a>.</p>
+    <h3>Right to lodge a complaint</h3>
+    <p>You have the right to lodge a complaint with a data protection supervisory authority (Art. 77 GDPR). The authority responsible for us is the Bayerisches Landesamt für Datenschutzaufsicht (BayLDA), Promenade 18, 91522 Ansbach, Germany.</p>
+  </section>
+
+  <section>
+    <h2>8. Automated decision-making</h2>
+    <p>We do not use automated decision-making or profiling within the meaning of Art. 22 GDPR.</p>
+  </section>
+
+  <section>
+    <h2>9. Changes to this policy</h2>
+    <p>We may update this privacy policy when our website or the legal requirements change. The current version is always available on this page.</p>
+    <p class="updated">Last updated: December 2026</p>
+  </section>
+
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <a href="https://datics.consulting/" class="footer-brand">
+      <svg viewBox="0 0 30 34" width="16" height="18" style="display:block;">
+        <rect x="2" y="2" width="6" height="6" fill="#9FB4BC"></rect>
+        <rect x="12" y="2" width="6" height="6" fill="#9FB4BC"></rect>
+        <rect x="2" y="10" width="6" height="6" fill="#9FB4BC"></rect>
+        <rect x="22" y="10" width="6" height="6" fill="#9FB4BC"></rect>
+        <rect x="2" y="18" width="6" height="6" fill="#9FB4BC"></rect>
+        <rect x="22" y="18" width="6" height="6" fill="#9FB4BC"></rect>
+        <rect x="2" y="26" width="6" height="6" fill="#9FB4BC"></rect>
+        <rect x="12" y="26" width="6" height="6" fill="#5FB3B3"></rect>
+      </svg>
+      <span class="word">Datics <span>Consulting</span></span>
+    </a>
+    <span class="footer-copy">© 2026 Datics Consulting · <a href="https://datics.consulting/#impressum" style="color:inherit;">Impressum</a> · <a href="../privacy/index.html" style="color:inherit;">Privacy</a></span>
+  </div>
+</footer>
+
+
+<script>
+  document.querySelectorAll('.nav-dropdown-trigger').forEach(function (btn) {
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var dropdown = btn.closest('.nav-dropdown');
+      var isOpen = dropdown.classList.toggle('open');
+      btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+  });
+  document.addEventListener('click', function () {
+    document.querySelectorAll('.nav-dropdown.open').forEach(function (d) {
+      d.classList.remove('open');
+      d.querySelector('.nav-dropdown-trigger').setAttribute('aria-expanded', 'false');
+    });
+  });
+</script>
+</body>
+</html>

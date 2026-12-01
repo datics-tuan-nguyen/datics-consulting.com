@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Case Study: Platform Governance in Practice — Datics Consulting</title>
+<meta name="description" content="How a large European Transmission System Operator modernized a business-critical data platform without losing team autonomy — and what platform governance looked like in practice.">
+<link href="../fonts/inter.css" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="../favicon-dark.svg">
+<style>
+  :root{
+    --ink:#101828;
+    --ink-soft:#475569;
+    --bg:#FFFFFF;
+    --bg-deep:#0B1520;
+    --surface:#F6F8FA;
+    --border:#E4E9EF;
+    --accent:#1E5F74;
+    --accent-deep:#123C49;
+    --accent-soft:#E3EFEF;
+    --inverse:#EAF1F3;
+    --inverse-soft:#9FB4BC;
+    --accent-bright:#5FB3B3;
+    --max:920px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    color:var(--ink);
+    background:var(--bg);
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;}
+  img,svg{max-width:100%;height:auto;display:block;}
+
+  /* ---------- NAV ---------- */
+  header.nav{
+    position:sticky; top:0; z-index:50;
+    background:rgba(11,21,32,0.92);
+    backdrop-filter:saturate(140%) blur(8px);
+    border-bottom:1px solid rgba(255,255,255,0.08);
+  }
+  .nav-inner{
+    max-width:1120px; margin:0 auto;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 32px;
+  }
+  .wordmark{
+    color:#fff; text-decoration:none;
+    display:flex; align-items:center; gap:8px;
+  }
+  .wordmark .word{font-weight:800; letter-spacing:-0.01em; font-size:16.5px; color:#fff;}
+  .wordmark .word span{color:var(--inverse-soft); font-weight:500;}
+  nav.links{display:flex; gap:30px; align-items:center;}
+  nav.links a{
+    color:var(--inverse-soft); text-decoration:none; font-size:14px; font-weight:500;
+    transition:color .15s ease;
+  }
+  nav.links a:hover{color:#fff;}
+  /* Resources dropdown */
+  .nav-dropdown{position:relative;}
+  .nav-dropdown-trigger{
+    background:none; border:none; cursor:pointer; padding:0;
+    display:inline-flex; align-items:center; gap:6px;
+    color:var(--inverse-soft); font-size:14px; font-weight:500; font-family:inherit;
+  }
+  .nav-dropdown-trigger:hover, .nav-dropdown.open .nav-dropdown-trigger{color:#fff;}
+  .nav-dropdown-caret{transition:transform .15s ease; flex-shrink:0;}
+  .nav-dropdown.open .nav-dropdown-caret{transform:rotate(180deg);}
+  .nav-dropdown-menu{
+    position:absolute; top:100%; left:50%; transform:translateX(-50%);
+    padding-top:16px; /* bridges trigger-to-menu gap so hover doesn't drop */
+    display:none;
+    z-index:60;
+  }
+  .nav-dropdown.open .nav-dropdown-menu{display:block;}
+  .nav-dropdown-menu-inner{
+    background:#111F2E; border:1px solid #1E2E3D; border-radius:10px;
+    padding:8px; min-width:190px;
+    display:flex; flex-direction:column; gap:2px;
+    box-shadow:0 16px 36px rgba(0,0,0,0.4);
+  }
+  .nav-dropdown-menu a{
+    color:var(--inverse-soft); font-size:14px; font-weight:500; text-decoration:none;
+    padding:9px 12px; border-radius:6px; display:block;
+  }
+  .nav-dropdown-menu a:hover{background:rgba(255,255,255,0.07); color:#fff;}
+  @media (hover:hover){
+    .nav-dropdown:hover .nav-dropdown-menu{display:block;}
+    .nav-dropdown:hover .nav-dropdown-caret{transform:rotate(180deg);}
+  }
+
+  .nav-cta{
+    display:inline-flex; align-items:center; gap:8px;
+    background:var(--accent-bright); color:#08222A !important; padding:13px 24px;
+    border-radius:9px; font-size:14.5px; font-weight:600; text-decoration:none;
+  }
+  .nav-cta:hover{background:#4FA0A0;}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    background:
+      radial-gradient(1100px 480px at 15% -10%, rgba(30,95,116,0.35), transparent 60%),
+      var(--bg-deep);
+    color:#fff;
+    padding:76px 28px 64px;
+  }
+  .hero-inner{max-width:var(--max); margin:0 auto;}
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-size:12.5px; font-weight:700; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--inverse-soft);
+    border:1px solid rgba(255,255,255,0.18);
+    padding:6px 12px; border-radius:100px;
+    margin-bottom:22px;
+  }
+  .eyebrow::before{content:""; width:6px; height:6px; border-radius:50%; background:#5FB3B3;}
+  h1{
+    font-size:clamp(30px, 4.4vw, 46px);
+    line-height:1.14;
+    letter-spacing:-0.02em;
+    font-weight:800;
+    margin:0 0 20px;
+    max-width:16ch;
+  }
+  .hero-sub{
+    font-size:18px; color:var(--inverse-soft); max-width:58ch; margin:0 0 32px; font-weight:400;
+  }
+  .byline{
+    display:flex; align-items:center; gap:12px;
+    padding-top:26px; border-top:1px solid rgba(255,255,255,0.14);
+    font-size:14px; color:var(--inverse-soft);
+  }
+  .byline strong{color:#fff; font-weight:600;}
+  .avatar{
+    width:38px; height:38px; border-radius:50%;
+    background:linear-gradient(135deg, var(--accent), #2E8B8B);
+    display:flex; align-items:center; justify-content:center;
+    color:#fff; font-weight:700; font-size:14px; flex-shrink:0;
+  }
+  .avatar-photo{
+    width:38px; height:38px; border-radius:50%; object-fit:cover; object-position:center 15%;
+    flex-shrink:0; border:2px solid rgba(255,255,255,0.15);
+  }
+  .avatar-photo-lg{width:52px; height:52px;}
+
+  /* ---------- LAYOUT ---------- */
+  main{max-width:var(--max); margin:0 auto; padding:0 28px;}
+  .lede{
+    font-size:19px; color:var(--ink); margin:48px 0 8px; font-weight:500; line-height:1.55;
+  }
+
+  /* stat cards */
+  .stats{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:14px;
+    margin:28px 0 46px;
+  }
+  .stat-card{
+    background:var(--surface); border:1px solid var(--border); border-radius:10px;
+    padding:20px 18px;
+    margin-bottom:14px;
+  }
+  .stat-num{font-size:26px; font-weight:800; color:var(--accent-deep); letter-spacing:-0.01em;}
+  .stat-label{font-size:13.5px; color:var(--ink-soft); margin-top:6px; line-height:1.5;}
+
+  section{margin:56px 0;}
+  h2{
+    font-size:26px; font-weight:800; letter-spacing:-0.01em; color:var(--ink);
+    margin:0 0 18px; scroll-margin-top:90px;
+  }
+  p{font-size:16.5px; color:#2B3646; margin:0 0 16px;}
+  .lead-in{font-size:16.5px; color:#2B3646;}
+
+  figure{margin:32px 0;}
+  figure .frame{
+    background:var(--surface); border:1px solid var(--border); border-radius:12px;
+    padding:22px 18px;
+  }
+  figcaption{
+    text-align:center; font-size:13.5px; color:var(--ink-soft); font-style:italic; margin-top:12px;
+  }
+
+  .reason-grid{display:grid; gap:14px; margin:24px 0;}
+  .reason{
+    display:flex; gap:16px; padding:18px 20px; border:1px solid var(--border); border-radius:10px; background:#fff;
+  }
+  .reason .num{
+    flex-shrink:0; width:32px; height:32px; border-radius:8px; background:var(--accent-soft);
+    color:var(--accent-deep); font-weight:700; font-size:14px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .reason h3{font-size:15.5px; margin:0 0 4px; font-weight:700;}
+  .reason p{font-size:15px; margin:0; color:var(--ink-soft);}
+
+  .layer-list{display:grid; gap:10px; margin:22px 0 8px;}
+  .layer{
+    display:grid; grid-template-columns:150px 1fr; gap:18px;
+    padding:14px 18px; border-radius:8px; border:1px solid var(--border);
+    align-items:baseline;
+  }
+  .layer .name{font-weight:700; font-size:14.5px; color:var(--accent-deep);}
+  .layer .desc{font-size:14.5px; color:var(--ink-soft);}
+
+  .checklist{list-style:none; margin:20px 0; padding:0; display:grid; gap:12px;}
+  .checklist li{
+    display:flex; gap:12px; align-items:flex-start; font-size:15.5px; color:#2B3646;
+  }
+  .checklist li::before{
+    content:"✓"; flex-shrink:0; width:22px; height:22px; border-radius:50%;
+    background:var(--accent); color:#fff; font-size:12px; font-weight:700;
+    display:flex; align-items:center; justify-content:center; margin-top:2px;
+  }
+
+  blockquote{
+    margin:40px 0; padding:28px 30px; background:var(--accent-deep); color:#fff;
+    border-radius:12px; font-size:19px; font-weight:600; line-height:1.5; letter-spacing:-0.005em;
+  }
+
+  /* ---------- CTA / AUTHOR ---------- */
+  .cta{
+    margin:64px 0 0; padding:40px 32px; border-radius:16px;
+    background:var(--bg-deep); color:#fff;
+    display:grid; grid-template-columns:1fr auto; gap:24px; align-items:center;
+  }
+  .cta h3{margin:0 0 8px; font-size:21px; font-weight:800;}
+  .cta p{margin:0; color:var(--inverse-soft); font-size:15px; max-width:48ch;}
+  .cta .btns{display:flex; gap:12px; flex-wrap:wrap;}
+  .btn{
+    display:inline-flex; align-items:center; gap:8px;
+    padding:12px 20px; border-radius:8px; font-size:14.5px; font-weight:600;
+    text-decoration:none; white-space:nowrap;
+  }
+  .btn-primary{background:var(--accent); color:#fff;}
+  .btn-primary:hover{background:#286f86;}
+  .btn-ghost{border:1px solid rgba(255,255,255,0.25); color:#fff;}
+  .btn-ghost:hover{border-color:rgba(255,255,255,0.5);}
+
+  .author-box{
+    display:flex; gap:16px; align-items:flex-start;
+    margin:56px 0 20px; padding-top:32px; border-top:1px solid var(--border);
+  }
+  .author-box .avatar{width:52px; height:52px; font-size:17px;}
+  .author-box h4{margin:0 0 2px; font-size:15.5px; font-weight:700;}
+  .author-box .role{font-size:13.5px; color:var(--ink-soft); margin-bottom:8px;}
+  .author-box p{font-size:14.5px; color:var(--ink-soft); margin:0;}
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    background:var(--bg-deep); color:var(--inverse-soft);
+    padding:32px 0;
+  }
+  .footer-inner{
+    max-width:1120px; margin:0 auto; padding:0 32px;
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;
+  }
+  .footer-brand{display:flex; align-items:center; gap:8px; text-decoration:none;}
+  .footer-brand .word{font-weight:800; font-size:15px; color:#fff; letter-spacing:-0.01em;}
+  .footer-brand .word span{color:var(--inverse-soft); font-weight:500;}
+  .footer-copy{font-size:0.78rem; letter-spacing:.05em; color:var(--inverse-soft); text-transform:uppercase; font-weight:600;}
+
+  @media (max-width:640px){
+    .stats{grid-template-columns:1fr;}
+    .layer{grid-template-columns:1fr; gap:4px;}
+    .cta{grid-template-columns:1fr; text-align:left;}
+    nav.links{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a class="wordmark" href="https://datics.consulting/">
+      <svg viewBox="0 0 30 34" width="20" height="24" style="display:block;">
+        <rect x="2" y="2" width="6" height="6" fill="#FFFFFF"></rect>
+        <rect x="12" y="2" width="6" height="6" fill="#FFFFFF"></rect>
+        <rect x="2" y="10" width="6" height="6" fill="#FFFFFF"></rect>
+        <rect x="22" y="10" width="6" height="6" fill="#FFFFFF"></rect>
+        <rect x="2" y="18" width="6" height="6" fill="#FFFFFF"></rect>
+        <rect x="22" y="18" width="6" height="6" fill="#FFFFFF"></rect>
+        <rect x="2" y="26" width="6" height="6" fill="#FFFFFF"></rect>
+        <rect x="12" y="26" width="6" height="6" fill="#5FB3B3"></rect>
+      </svg>
+      <span class="word">Datics <span>Consulting</span></span>
+    </a>
+    <nav class="links">
+      <a href="https://datics.consulting/#who">Who we help</a>
+      <a href="https://datics.consulting/#services">What we do</a>
+    <div class="nav-dropdown">
+      <button type="button" class="nav-dropdown-trigger" aria-haspopup="true" aria-expanded="false">
+        Resources
+        <svg class="nav-dropdown-caret" width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="nav-dropdown-menu">
+        <div class="nav-dropdown-menu-inner">
+          <a href="index.html">Case Studies</a>
+          <a href="../articles/">Articles</a>
+        </div>
+      </div>
+    </div>
+    </nav>
+    <a class="nav-cta" href="mailto:info@datics-consulting.com?subject=Inquiry%20via%20Datics%20website">Get in touch</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <span class="eyebrow">Case Study — Platform Governance</span>
+    <h1>Platform Governance in Practice</h1>
+    <p class="hero-sub">How a large European transmission system operator modernized a business-critical data platform — and why data governance alone wasn't enough to hold it together.</p>
+    <div class="byline">
+      <img src="../images/tuan-nguyen.jpg" alt="Minh Tuan Nguyen" class="avatar-photo">
+      <div>
+        <strong>Minh Tuan Nguyen</strong> — CEO, Sales &amp; Strategy · Datics Consulting
+      </div>
+    </div>
+  </div>
+</section>
+
+<main>
+
+  <div class="stats">
+    <div class="stat-card">
+      <div class="stat-num" style="font-size:17px;">Energy · Transmission</div>
+      <div class="stat-label">Sector — a large European transmission system operator (TSO).</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" style="font-size:17px;">Platform Modernization</div>
+      <div class="stat-label">Engagement type — modernizing a business-critical enterprise data platform.</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" style="font-size:17px;">Cross-Team</div>
+      <div class="stat-label">Scope — infrastructure, data engineering, software development, and platform operations.</div>
+    </div>
+  </div>
+
+  <section id="customer">
+    <h2>The Customer</h2>
+    <p>Our client is a large European transmission system operator (TSO) — the kind of organization where the data platform isn't a side project. It's business-critical infrastructure that multiple internal teams depend on every day, sitting underneath operations that can't afford unplanned downtime.</p>
+  </section>
+
+  <section id="problem">
+    <h2>The Problem</h2>
+    <p>The client was modernizing an enterprise data platform that had grown organically over time. By the time we got involved, it combined legacy components with newer, cloud-native services — and it was being shaped by four different teams at once: infrastructure, data engineering, software development, and platform operations.</p>
+    <p>Each team was competent on its own terms. But without common standards spanning all four, infrastructure choices, deployment practices, quality controls, and operational ownership were starting to diverge — quietly, team by team, in ways that wouldn't show up as a problem until much later.</p>
+
+    <figure>
+      <div class="frame">
+<svg viewBox="0 0 920 380" xmlns="http://www.w3.org/2000/svg" font-family="Inter, Helvetica, Arial, sans-serif">
+  <text x="460" y="18" font-size="12.5" text-anchor="middle" fill="#64748B" letter-spacing="0.02em">FOUR TEAMS, FOUR SETS OF STANDARDS</text>
+
+  <g font-size="12.5" font-weight="700" fill="#EAF1F3">
+    <rect x="12" y="34" width="205" height="64" rx="6" fill="#1E2E3D" stroke="#2E3944"/>
+    <text x="114" y="60" text-anchor="middle">Infrastructure</text>
+    <text x="114" y="80" font-size="10.5" font-weight="500" fill="#9FB4BC" text-anchor="middle">own tooling &amp; environments</text>
+
+    <rect x="240" y="34" width="205" height="64" rx="6" fill="#1E2E3D" stroke="#2E3944"/>
+    <text x="342" y="60" text-anchor="middle">Data Engineering</text>
+    <text x="342" y="80" font-size="10.5" font-weight="500" fill="#9FB4BC" text-anchor="middle">own quality checks</text>
+
+    <rect x="468" y="34" width="205" height="64" rx="6" fill="#1E2E3D" stroke="#2E3944"/>
+    <text x="570" y="60" text-anchor="middle">Software Development</text>
+    <text x="570" y="80" font-size="10.5" font-weight="500" fill="#9FB4BC" text-anchor="middle">own deployment practices</text>
+
+    <rect x="696" y="34" width="212" height="64" rx="6" fill="#1E2E3D" stroke="#2E3944"/>
+    <text x="802" y="60" text-anchor="middle">Platform Operations</text>
+    <text x="802" y="80" font-size="10.5" font-weight="500" fill="#9FB4BC" text-anchor="middle">own operational rules</text>
+  </g>
+
+  <g stroke-width="2" fill="none" stroke-dasharray="5 5">
+    <path d="M114 98 L114 252" stroke="#5A6B7A"/>
+    <path d="M342 98 L342 252" stroke="#6B8A8A"/>
+    <path d="M570 98 L570 252" stroke="#4C7A87"/>
+    <path d="M802 98 L802 252" stroke="#3E5F74"/>
+  </g>
+  <g>
+    <circle cx="114" cy="252" r="3.5" fill="#5A6B7A"/>
+    <circle cx="342" cy="252" r="3.5" fill="#6B8A8A"/>
+    <circle cx="570" cy="252" r="3.5" fill="#4C7A87"/>
+    <circle cx="802" cy="252" r="3.5" fill="#3E5F74"/>
+  </g>
+
+  <rect x="12" y="252" width="896" height="76" rx="6" fill="#0B1520" stroke="#2E3944" stroke-width="1.5"/>
+  <text x="460" y="284" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">Platform</text>
+  <text x="460" y="306" font-size="11.5" fill="#9FB4BC" text-anchor="middle">Legacy components + modern cloud-native services</text>
+
+  <text x="460" y="360" font-size="12" text-anchor="middle" fill="#64748B">Without shared standards, the platform inherits every team's inconsistencies.</text>
+</svg>
+      </div>
+      <figcaption>Fig. 1 — Four teams, each solving their own part well, with no shared layer holding the standards together.</figcaption>
+    </figure>
+  </section>
+
+  <section id="approach">
+    <h2>Our Approach</h2>
+    <p>The brief wasn't "rebuild the platform" — it was modernize it without breaking what the business already depended on. In practice, that meant:</p>
+
+    <ul class="checklist">
+      <li>Modernized platform components while maintaining business continuity — no big-bang cutover, no unplanned downtime.</li>
+      <li>Standardized deployment and engineering practices across all four teams, without collapsing their autonomy into one central bottleneck.</li>
+      <li>Strengthened data quality governance through centralized validation and metadata management.</li>
+      <li>Improved platform observability, CI/CD, and operational transparency, so issues surface before they become incidents.</li>
+      <li>Designed platform services around reusable APIs and cloud-native architecture, built for scale the platform hadn't needed yet — but would.</li>
+    </ul>
+
+    <figure>
+      <div class="frame">
+<svg viewBox="0 0 920 380" xmlns="http://www.w3.org/2000/svg" font-family="Inter, Helvetica, Arial, sans-serif">
+  <text x="460" y="18" font-size="12.5" text-anchor="middle" fill="#64748B" letter-spacing="0.02em">SAME TEAMS, ONE SHARED STANDARDS LAYER</text>
+
+  <g font-size="12.5" font-weight="700" fill="#EAF1F3">
+    <rect x="12" y="34" width="205" height="64" rx="6" fill="#1E2E3D" stroke="#2E3944"/>
+    <text x="114" y="60" text-anchor="middle">Infrastructure</text>
+    <text x="114" y="80" font-size="10.5" font-weight="500" fill="#9FB4BC" text-anchor="middle">still owns its roadmap</text>
+
+    <rect x="240" y="34" width="205" height="64" rx="6" fill="#1E2E3D" stroke="#2E3944"/>
+    <text x="342" y="60" text-anchor="middle">Data Engineering</text>
+    <text x="342" y="80" font-size="10.5" font-weight="500" fill="#9FB4BC" text-anchor="middle">still owns its pipelines</text>
+
+    <rect x="468" y="34" width="205" height="64" rx="6" fill="#1E2E3D" stroke="#2E3944"/>
+    <text x="570" y="60" text-anchor="middle">Software Development</text>
+    <text x="570" y="80" font-size="10.5" font-weight="500" fill="#9FB4BC" text-anchor="middle">still owns its services</text>
+
+    <rect x="696" y="34" width="212" height="64" rx="6" fill="#1E2E3D" stroke="#2E3944"/>
+    <text x="802" y="60" text-anchor="middle">Platform Operations</text>
+    <text x="802" y="80" font-size="10.5" font-weight="500" fill="#9FB4BC" text-anchor="middle">still owns its runbooks</text>
+  </g>
+
+  <g stroke="#5FB3B3" stroke-width="2" fill="none">
+    <path d="M114 98 L114 148" marker-end="url(#arrowTeal)"/>
+    <path d="M342 98 L342 148" marker-end="url(#arrowTeal)"/>
+    <path d="M570 98 L570 148" marker-end="url(#arrowTeal)"/>
+    <path d="M802 98 L802 148" marker-end="url(#arrowTeal)"/>
+  </g>
+
+  <rect x="12" y="152" width="896" height="56" rx="6" fill="#1E5F74"/>
+  <text x="460" y="186" font-size="13.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">Shared Engineering &amp; Governance Standards</text>
+
+  <path d="M460 208 L460 244" stroke="#5FB3B3" stroke-width="2" marker-end="url(#arrowTeal)"/>
+
+  <rect x="12" y="252" width="896" height="76" rx="6" fill="#0B1520" stroke="#5FB3B3" stroke-width="1.5"/>
+  <text x="460" y="284" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">Platform</text>
+  <text x="460" y="306" font-size="11.5" fill="#9FB4BC" text-anchor="middle">Legacy components + modern cloud-native services</text>
+
+  <text x="460" y="360" font-size="12" text-anchor="middle" fill="#64748B">Same team autonomy — one consistent set of standards underneath it.</text>
+
+  <defs>
+    <marker id="arrowTeal" markerWidth="9" markerHeight="9" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#5FB3B3"/></marker>
+  </defs>
+</svg>
+      </div>
+      <figcaption>Fig. 2 — Same teams, same ownership — now aligned through one shared standards layer instead of four separate ones.</figcaption>
+    </figure>
+  </section>
+
+  <section id="lessons">
+    <h2>Lessons Learned</h2>
+    <p>A few things held true across this engagement that we've since seen echoed elsewhere:</p>
+  </section>
+
+  <blockquote>Data governance provided the foundation — but it wasn't sufficient on its own.</blockquote>
+
+  <section>
+    <ul class="checklist">
+      <li>As platforms grow, governance has to extend to infrastructure, software, quality, and — increasingly — AI capabilities, not stay confined to data.</li>
+      <li>Shared engineering standards reduce long-term operational complexity without limiting team autonomy — the two aren't actually in tension.</li>
+      <li>Platform governance should evolve continuously alongside the platform, not exist as a one-time initiative that's declared "done."</li>
+    </ul>
+    <p>That last point is the one we'd underline. Governance that ships once and is never revisited quietly decays the moment the platform changes underneath it — and platforms like this one never stop changing.</p>
+  </section>
+
+  <div class="cta">
+    <div>
+      <h3>Facing something similar?</h3>
+      <p>Tell us what you're building or modernizing — we'll tell you honestly whether we're the right fit.</p>
+    </div>
+    <div class="btns">
+      <a class="btn btn-primary" href="mailto:info@datics-consulting.com?subject=Case%20study%20on%20Datics%20website%20-%20Platform%20Governance%20in%20Practice">Get in touch</a>
+      <a class="btn btn-ghost" href="https://datics.consulting/">Visit website</a>
+    </div>
+  </div>
+
+  <div class="author-box">
+    <img src="../images/tuan-nguyen.jpg" alt="Minh Tuan Nguyen" class="avatar-photo avatar-photo-lg">
+    <div>
+      <h4>Minh Tuan Nguyen</h4>
+      <div class="role">CEO — Sales &amp; Strategy, Datics Consulting</div>
+      <p>Datics is a boutique consultancy for industrial companies that need scalable, production-ready data and AI platforms — not another slide deck. Contact: <a href="mailto:info@datics-consulting.com?subject=Case%20study%20on%20Datics%20website%20-%20Platform%20Governance%20in%20Practice" style="color:var(--accent-deep); font-weight:600;">info@datics-consulting.com</a></p>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <a href="https://datics.consulting/" class="footer-brand">
+      <svg viewBox="0 0 30 34" width="16" height="18" style="display:block;">
+        <rect x="2" y="2" width="6" height="6" fill="#9FB4BC"></rect>
+        <rect x="12" y="2" width="6" height="6" fill="#9FB4BC"></rect>
+        <rect x="2" y="10" width="6" height="6" fill="#9FB4BC"></rect>
+        <rect x="22" y="10" width="6" height="6" fill="#9FB4BC"></rect>
+        <rect x="2" y="18" width="6" height="6" fill="#9FB4BC"></rect>
+        <rect x="22" y="18" width="6" height="6" fill="#9FB4BC"></rect>
+        <rect x="2" y="26" width="6" height="6" fill="#9FB4BC"></rect>
+        <rect x="12" y="26" width="6" height="6" fill="#5FB3B3"></rect>
+      </svg>
+      <span class="word">Datics <span>Consulting</span></span>
+    </a>
+    <span class="footer-copy">© 2026 Datics Consulting · <a href="https://datics.consulting/#impressum" style="color:inherit;">Impressum</a> · <a href="../privacy/index.html" style="color:inherit;">Privacy</a></span>
+  </div>
+</footer>
+
+
+<script>
+  document.querySelectorAll('.nav-dropdown-trigger').forEach(function (btn) {
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var dropdown = btn.closest('.nav-dropdown');
+      var isOpen = dropdown.classList.toggle('open');
+      btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+  });
+  document.addEventListener('click', function () {
+    document.querySelectorAll('.nav-dropdown.open').forEach(function (d) {
+      d.classList.remove('open');
+      d.querySelector('.nav-dropdown-trigger').setAttribute('aria-expanded', 'false');
+    });
+  });
+</script>
+</body>
+</html>

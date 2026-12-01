@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MLOps in Practice — Datics Consulting</title>
+<meta name="description" content="Why GenAI projects fail in production – and how a well-designed MLOps pipeline prevents it. A piece by Eric Joachim Liese, Datics Consulting.">
+<link href="../fonts/inter.css" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="../favicon-dark.svg">
+<style>
+  :root{
+    --ink:#101828;
+    --ink-soft:#475569;
+    --bg:#FFFFFF;
+    --bg-deep:#0B1520;
+    --surface:#F6F8FA;
+    --border:#E4E9EF;
+    --accent:#1E5F74;
+    --accent-deep:#123C49;
+    --accent-soft:#E3EFEF;
+    --inverse:#EAF1F3;
+    --inverse-soft:#9FB4BC;
+    --accent-bright:#5FB3B3;
+    --max:920px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    color:var(--ink);
+    background:var(--bg);
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;}
+  img,svg{max-width:100%;height:auto;display:block;}
+
+  /* ---------- NAV ---------- */
+  header.nav{
+    position:sticky; top:0; z-index:50;
+    background:rgba(11,21,32,0.92);
+    backdrop-filter:saturate(140%) blur(8px);
+    border-bottom:1px solid rgba(255,255,255,0.08);
+  }
+  .nav-inner{
+    max-width:1120px; margin:0 auto;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 32px;
+  }
+  .wordmark{
+    color:#fff; text-decoration:none;
+    display:flex; align-items:center; gap:8px;
+  }
+  .wordmark .word{font-weight:800; letter-spacing:-0.01em; font-size:16.5px; color:#fff;}
+  .wordmark .word span{color:var(--inverse-soft); font-weight:500;}
+  nav.links{display:flex; gap:30px; align-items:center;}
+  nav.links a{
+    color:var(--inverse-soft); text-decoration:none; font-size:14px; font-weight:500;
+    transition:color .15s ease;
+  }
+  nav.links a:hover{color:#fff;}
+  /* Resources dropdown */
+  .nav-dropdown{position:relative;}
+  .nav-dropdown-trigger{
+    background:none; border:none; cursor:pointer; padding:0;
+    display:inline-flex; align-items:center; gap:6px;
+    color:var(--inverse-soft); font-size:14px; font-weight:500; font-family:inherit;
+  }
+  .nav-dropdown-trigger:hover, .nav-dropdown.open .nav-dropdown-trigger{color:#fff;}
+  .nav-dropdown-caret{transition:transform .15s ease; flex-shrink:0;}
+  .nav-dropdown.open .nav-dropdown-caret{transform:rotate(180deg);}
+  .nav-dropdown-menu{
+    position:absolute; top:100%; left:50%; transform:translateX(-50%);
+    padding-top:16px; /* bridges trigger-to-menu gap so hover doesn't drop */
+    display:none;
+    z-index:60;
+  }
+  .nav-dropdown.open .nav-dropdown-menu{display:block;}
+  .nav-dropdown-menu-inner{
+    background:#111F2E; border:1px solid #1E2E3D; border-radius:10px;
+    padding:8px; min-width:190px;
+    display:flex; flex-direction:column; gap:2px;
+    box-shadow:0 16px 36px rgba(0,0,0,0.4);
+  }
+  .nav-dropdown-menu a{
+    color:var(--inverse-soft); font-size:14px; font-weight:500; text-decoration:none;
+    padding:9px 12px; border-radius:6px; display:block;
+  }
+  .nav-dropdown-menu a:hover{background:rgba(255,255,255,0.07); color:#fff;}
+  @media (hover:hover){
+    .nav-dropdown:hover .nav-dropdown-menu{display:block;}
+    .nav-dropdown:hover .nav-dropdown-caret{transform:rotate(180deg);}
+  }
+
+  .nav-cta{
+    display:inline-flex; align-items:center; gap:8px;
+    background:var(--accent-bright); color:#08222A !important; padding:13px 24px;
+    border-radius:9px; font-size:14.5px; font-weight:600; text-decoration:none;
+  }
+  .nav-cta:hover{background:#4FA0A0;}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    background:
+      radial-gradient(1100px 480px at 15% -10%, rgba(30,95,116,0.35), transparent 60%),
+      var(--bg-deep);
+    color:#fff;
+    padding:76px 28px 64px;
+  }
+  .hero-inner{max-width:var(--max); margin:0 auto;}
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-size:12.5px; font-weight:700; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--inverse-soft);
+    border:1px solid rgba(255,255,255,0.18);
+    padding:6px 12px; border-radius:100px;
+    margin-bottom:22px;
+  }
+  .eyebrow::before{content:""; width:6px; height:6px; border-radius:50%; background:#5FB3B3;}
+  h1{
+    font-size:clamp(30px, 4.4vw, 46px);
+    line-height:1.14;
+    letter-spacing:-0.02em;
+    font-weight:800;
+    margin:0 0 20px;
+    max-width:16ch;
+  }
+  .hero-sub{
+    font-size:18px; color:var(--inverse-soft); max-width:58ch; margin:0 0 32px; font-weight:400;
+  }
+  .byline{
+    display:flex; align-items:center; gap:12px;
+    padding-top:26px; border-top:1px solid rgba(255,255,255,0.14);
+    font-size:14px; color:var(--inverse-soft);
+  }
+  .byline strong{color:#fff; font-weight:600;}
+  .avatar{
+    width:38px; height:38px; border-radius:50%;
+    background:linear-gradient(135deg, var(--accent), #2E8B8B);
+    display:flex; align-items:center; justify-content:center;
+    color:#fff; font-weight:700; font-size:14px; flex-shrink:0;
+  }
+  .avatar-photo{
+    width:38px; height:38px; border-radius:50%; object-fit:cover; object-position:center 15%;
+    flex-shrink:0; border:2px solid rgba(255,255,255,0.15);
+  }
+  .avatar-photo-lg{width:52px; height:52px;}
+
+  /* ---------- LAYOUT ---------- */
+  main{max-width:var(--max); margin:0 auto; padding:0 28px;}
+  .lede{
+    font-size:19px; color:var(--ink); margin:48px 0 8px; font-weight:500; line-height:1.55;
+  }
+
+  /* stat cards */
+  .stats{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:14px;
+    margin:28px 0 46px;
+  }
+  .stat-card{
+    background:var(--surface); border:1px solid var(--border); border-radius:10px;
+    padding:20px 18px;
+    margin-bottom:14px;
+  }
+  .stat-num{font-size:26px; font-weight:800; color:var(--accent-deep); letter-spacing:-0.01em;}
+  .stat-label{font-size:13.5px; color:var(--ink-soft); margin-top:6px; line-height:1.5;}
+
+  section{margin:56px 0;}
+  h2{
+    font-size:26px; font-weight:800; letter-spacing:-0.01em; color:var(--ink);
+    margin:0 0 18px; scroll-margin-top:90px;
+  }
+  p{font-size:16.5px; color:#2B3646; margin:0 0 16px;}
+  .lead-in{font-size:16.5px; color:#2B3646;}
+
+  figure{margin:32px 0;}
+  figure .frame{
+    background:var(--surface); border:1px solid var(--border); border-radius:12px;
+    padding:22px 18px;
+  }
+  figcaption{
+    text-align:center; font-size:13.5px; color:var(--ink-soft); font-style:italic; margin-top:12px;
+  }
+
+  .reason-grid{display:grid; gap:14px; margin:24px 0;}
+  .reason{
+    display:flex; gap:16px; padding:18px 20px; border:1px solid var(--border); border-radius:10px; background:#fff;
+  }
+  .reason .num{
+    flex-shrink:0; width:32px; height:32px; border-radius:8px; background:var(--accent-soft);
+    color:var(--accent-deep); font-weight:700; font-size:14px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .reason h3{font-size:15.5px; margin:0 0 4px; font-weight:700;}
+  .reason p{font-size:15px; margin:0; color:var(--ink-soft);}
+
+  .layer-list{display:grid; gap:10px; margin:22px 0 8px;}
+  .layer{
+    display:grid; grid-template-columns:150px 1fr; gap:18px;
+    padding:14px 18px; border-radius:8px; border:1px solid var(--border);
+    align-items:baseline;
+  }
+  .layer .name{font-weight:700; font-size:14.5px; color:var(--accent-deep);}
+  .layer .desc{font-size:14.5px; color:var(--ink-soft);}
+
+  .checklist{list-style:none; margin:20px 0; padding:0; display:grid; gap:12px;}
+  .checklist li{
+    display:flex; gap:12px; align-items:flex-start; font-size:15.5px; color:#2B3646;
+  }
+  .checklist li::before{
+    content:"✓"; flex-shrink:0; width:22px; height:22px; border-radius:50%;
+    background:var(--accent); color:#fff; font-size:12px; font-weight:700;
+    display:flex; align-items:center; justify-content:center; margin-top:2px;
+  }
+
+  blockquote{
+    margin:40px 0; padding:28px 30px; background:var(--accent-deep); color:#fff;
+    border-radius:12px; font-size:19px; font-weight:600; line-height:1.5; letter-spacing:-0.005em;
+  }
+
+  /* ---------- CTA / AUTHOR ---------- */
+  .cta{
+    margin:64px 0 0; padding:40px 32px; border-radius:16px;
+    background:var(--bg-deep); color:#fff;
+    display:grid; grid-template-columns:1fr auto; gap:24px; align-items:center;
+  }
+  .cta h3{margin:0 0 8px; font-size:21px; font-weight:800;}
+  .cta p{margin:0; color:var(--inverse-soft); font-size:15px; max-width:48ch;}
+  .cta .btns{display:flex; gap:12px; flex-wrap:wrap;}
+  .btn{
+    display:inline-flex; align-items:center; gap:8px;
+    padding:12px 20px; border-radius:8px; font-size:14.5px; font-weight:600;
+    text-decoration:none; white-space:nowrap;
+  }
+  .btn-primary{background:var(--accent); color:#fff;}
+  .btn-primary:hover{background:#286f86;}
+  .btn-ghost{border:1px solid rgba(255,255,255,0.25); color:#fff;}
+  .btn-ghost:hover{border-color:rgba(255,255,255,0.5);}
+
+  .author-box{
+    display:flex; gap:16px; align-items:flex-start;
+    margin:56px 0 20px; padding-top:32px; border-top:1px solid var(--border);
+  }
+  .author-box .avatar{width:52px; height:52px; font-size:17px;}
+  .author-box h4{margin:0 0 2px; font-size:15.5px; font-weight:700;}
+  .author-box .role{font-size:13.5px; color:var(--ink-soft); margin-bottom:8px;}
+  .author-box p{font-size:14.5px; color:var(--ink-soft); margin:0;}
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    background:var(--bg-deep); color:var(--inverse-soft);
+    padding:32px 0;
+  }
+  .footer-inner{
+    max-width:1120px; margin:0 auto; padding:0 32px;
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;
+  }
+  .footer-brand{display:flex; align-items:center; gap:8px; text-decoration:none;}
+  .footer-brand .word{font-weight:800; font-size:15px; color:#fff; letter-spacing:-0.01em;}
+  .footer-brand .word span{color:var(--inverse-soft); font-weight:500;}
+  .footer-copy{font-size:0.78rem; letter-spacing:.05em; color:var(--inverse-soft); text-transform:uppercase; font-weight:600;}
+
+  @media (max-width:640px){
+    .stats{grid-template-columns:1fr;}
+    .layer{grid-template-columns:1fr; gap:4px;}
+    .cta{grid-template-columns:1fr; text-align:left;}
+    nav.links{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a class="wordmark" href="https://datics.consulting/">
+      <svg viewBox="0 0 30 34" width="20" height="24" style="display:block;">
+        <rect x="2" y="2" width="6" height="6" fill="#FFFFFF"></rect>
+        <rect x="12" y="2" width="6" height="6" fill="#FFFFFF"></rect>
+        <rect x="2" y="10" width="6" height="6" fill="#FFFFFF"></rect>
+        <rect x="22" y="10" width="6" height="6" fill="#FFFFFF"></rect>
+        <rect x="2" y="18" width="6" height="6" fill="#FFFFFF"></rect>
+        <rect x="22" y="18" width="6" height="6" fill="#FFFFFF"></rect>
+        <rect x="2" y="26" width="6" height="6" fill="#FFFFFF"></rect>
+        <rect x="12" y="26" width="6" height="6" fill="#5FB3B3"></rect>
+      </svg>
+      <span class="word">Datics <span>Consulting</span></span>
+    </a>
+    <nav class="links">
+      <a href="https://datics.consulting/#who">Who we help</a>
+      <a href="https://datics.consulting/#services">What we do</a>
+    <div class="nav-dropdown">
+      <button type="button" class="nav-dropdown-trigger" aria-haspopup="true" aria-expanded="false">
+        Resources
+        <svg class="nav-dropdown-caret" width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="nav-dropdown-menu">
+        <div class="nav-dropdown-menu-inner">
+          <a href="../case-studies/">Case Studies</a>
+          <a href="index.html">Articles</a>
+        </div>
+      </div>
+    </div>
+    </nav>
+    <a class="nav-cta" href="mailto:info@datics-consulting.com?subject=Inquiry%20via%20Datics%20website">Get in touch</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <span class="eyebrow">Insights — MLOps</span>
+    <h1>Why GenAI Projects Fail in Production — and How to Fix It</h1>
+    <p class="hero-sub">Most data and AI ambitions don't fail because of the idea — they fail because of the missing technical foundation underneath. A practical look at MLOps as the fix.</p>
+    <div class="byline">
+      <div>
+        <strong>Eric Joachim Liese</strong> — Head of Growth, Partnerships &amp; Strategy · Datics Consulting
+      </div>
+    </div>
+  </div>
+</section>
+
+<main>
+
+  <p class="lede">Many companies are investing heavily in GenAI and machine learning right now. The results, however, often fall short of expectations.</p>
+
+  <div class="stats">
+    <div class="stat-card">
+      <div class="stat-num">72&nbsp;%</div>
+      <div class="stat-label">of companies deploy off-the-shelf GenAI solutions without adapting them to their business needs (Gartner, 2024).</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">80&nbsp;%</div>
+      <div class="stat-label">of GenAI pilots, per Gartner's forecast, will fail to scale by 2025.</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">&gt;50&nbsp;%</div>
+      <div class="stat-label">of AI investments deliver lower ROI than planned, according to a 2025 IBM CFO survey.</div>
+    </div>
+  </div>
+
+  <p>The common thread behind these numbers: it's rarely the models or tools that are missing. What's missing is a solid technical foundation to run ML and GenAI applications reliably, transparently, and maintainably in production. That's exactly the domain of <strong>MLOps</strong>.</p>
+
+  <section id="devops">
+    <h2>MLOps Is the Logical Evolution of DevOps</h2>
+    <p>DevOps became standard practice in traditional software development because it delivers three things: reproducible artifacts through versioned code, automated tests and deployments, and continuous monitoring in production.</p>
+    <p>MLOps applies this same principle to machine learning and GenAI systems — with one key extension: instead of a single artifact (code), there are now three that need to be versioned together: code, model, and the underlying data snapshot. Testing and monitoring expand accordingly: model behavior has to be validated against known data points, and production monitoring must also watch for data drift, concept drift, and model degradation.</p>
+    <p>The result of a consistently implemented MLOps approach: shorter time-to-market, reproducible behavior across environments, and far fewer nasty surprises in live operation.</p>
+
+    <figure>
+      <div class="frame">
+        <svg viewBox="0 0 920 380" xmlns="http://www.w3.org/2000/svg" font-family="Inter, Helvetica, Arial, sans-serif">
+          <rect width="920" height="380" fill="none"/>
+          <text x="8" y="70" font-size="15" font-weight="700" fill="#101828">DevOps</text>
+          <text x="8" y="230" font-size="15" font-weight="700" fill="#101828">MLOps</text>
+          <g>
+            <rect x="120" y="35" width="200" height="70" rx="6" fill="#FFFFFF" stroke="#C7D0DA" stroke-width="1.5"/>
+            <text x="220" y="65" font-size="14" font-weight="700" text-anchor="middle" fill="#101828">CI</text>
+            <text x="220" y="85" font-size="12" text-anchor="middle" fill="#475569">Versioned Code</text>
+            <rect x="360" y="35" width="200" height="70" rx="6" fill="#FFFFFF" stroke="#C7D0DA" stroke-width="1.5"/>
+            <text x="460" y="65" font-size="14" font-weight="700" text-anchor="middle" fill="#101828">CD</text>
+            <text x="460" y="85" font-size="12" text-anchor="middle" fill="#475569">Auto. Tests &amp; Deployment</text>
+            <rect x="600" y="35" width="200" height="70" rx="6" fill="#FFFFFF" stroke="#C7D0DA" stroke-width="1.5"/>
+            <text x="700" y="65" font-size="14" font-weight="700" text-anchor="middle" fill="#101828">Run</text>
+            <text x="700" y="85" font-size="12" text-anchor="middle" fill="#475569">Monitoring</text>
+          </g>
+          <path d="M320 70 L358 70" stroke="#94A3B8" stroke-width="1.5" marker-end="url(#arrow)"/>
+          <path d="M560 70 L598 70" stroke="#94A3B8" stroke-width="1.5" marker-end="url(#arrow)"/>
+          <line x1="8" y1="150" x2="900" y2="150" stroke="#E4E9EF" stroke-width="1"/>
+          <g>
+            <rect x="120" y="185" width="200" height="70" rx="6" fill="#EAF3F3" stroke="#1E5F74" stroke-width="1.5"/>
+            <text x="220" y="215" font-size="14" font-weight="700" text-anchor="middle" fill="#101828">CI</text>
+            <text x="220" y="235" font-size="12" text-anchor="middle" fill="#475569">Code + Model + Data</text>
+            <rect x="360" y="185" width="200" height="70" rx="6" fill="#EAF3F3" stroke="#1E5F74" stroke-width="1.5"/>
+            <text x="460" y="215" font-size="14" font-weight="700" text-anchor="middle" fill="#101828">CD</text>
+            <text x="460" y="235" font-size="12" text-anchor="middle" fill="#475569">+ Model Tests</text>
+            <rect x="600" y="185" width="200" height="70" rx="6" fill="#EAF3F3" stroke="#1E5F74" stroke-width="1.5"/>
+            <text x="700" y="215" font-size="14" font-weight="700" text-anchor="middle" fill="#101828">Run</text>
+            <text x="700" y="235" font-size="12" text-anchor="middle" fill="#475569">+ Model Monitoring</text>
+          </g>
+          <path d="M320 220 L358 220" stroke="#1E5F74" stroke-width="1.5" marker-end="url(#arrowAccent)"/>
+          <path d="M560 220 L598 220" stroke="#1E5F74" stroke-width="1.5" marker-end="url(#arrowAccent)"/>
+          <text x="220" y="290" font-size="11.5" text-anchor="middle" fill="#1E5F74" font-weight="600">+ Data Versioning</text>
+          <text x="460" y="290" font-size="11.5" text-anchor="middle" fill="#1E5F74" font-weight="600">Model Behavior &amp; Performance</text>
+          <text x="700" y="290" font-size="11.5" text-anchor="middle" fill="#1E5F74" font-weight="600">Drift &amp; Degradation</text>
+          <defs>
+            <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#94A3B8"/></marker>
+            <marker id="arrowAccent" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#1E5F74"/></marker>
+          </defs>
+        </svg>
+      </div>
+      <figcaption>Fig. 1 — MLOps adopts the DevOps structure (CI/CD/Run) and extends every stage with model and data.</figcaption>
+    </figure>
+  </section>
+
+  <section id="standard">
+    <h2>Why an Off-the-Shelf Solution Rarely Suffices</h2>
+    <p>The obvious question is why not simply solve MLOps with one of the many off-the-shelf frameworks available. In practice — including at a large home appliance manufacturer — three recurring reasons stand out:</p>
+
+    <div class="reason-grid">
+      <div class="reason">
+        <div class="num">1</div>
+        <div>
+          <h3>Heterogeneous Use Cases</h3>
+          <p>Slow- and fast-moving data, image and NLP applications, sensor data from IoT/IIoT environments — all of this calls for a flexible, modular pipeline rather than a rigid one-size-fits-all solution.</p>
+        </div>
+      </div>
+      <div class="reason">
+        <div class="num">2</div>
+        <div>
+          <h3>Accumulated Complexity</h3>
+          <p>Many code versions scattered across Jupyter notebooks, hundreds of business users with thousands of roles, high turnover in the data science team — this can only be managed with clear structure and governance.</p>
+        </div>
+      </div>
+      <div class="reason">
+        <div class="num">3</div>
+        <div>
+          <h3>Limits of Standard Platforms</h3>
+          <p>Off-the-shelf solutions are quick to deploy but quickly hit their limits and are often hard to extend — as a "black box." What works better is deliberately combining best-of-breed components (e.g.&nbsp;MLflow with a specialized monitoring solution) instead of committing to a single platform.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="schichten">
+    <h2>A Pipeline With Five Layers</h2>
+    <p>A robust MLOps pipeline can be thought of as a layered model spanning data ingestion, preprocessing, training, and deployment through to live operation:</p>
+
+    <figure>
+      <div class="frame">
+        <svg viewBox="0 0 920 460" xmlns="http://www.w3.org/2000/svg" font-family="Inter, Helvetica, Arial, sans-serif">
+          <text x="460" y="30" font-size="14" text-anchor="middle" fill="#64748B">From Foundation to Application</text>
+          <rect x="8" y="50" width="904" height="62" rx="4" fill="#123C49"/>
+          <text x="34" y="87" font-size="15" font-weight="700" fill="#FFFFFF">GenAI</text>
+          <text x="878" y="87" font-size="12" text-anchor="end" fill="#CFE4E4">LLM, Vector DB, Guardrails, Observability</text>
+          <rect x="8" y="120" width="904" height="62" rx="4" fill="#1E5F74"/>
+          <text x="34" y="157" font-size="15" font-weight="700" fill="#FFFFFF">ML &amp; AI</text>
+          <text x="878" y="157" font-size="12" text-anchor="end" fill="#DCEEEE">Feature Store, Model Registry, Model Tests</text>
+          <rect x="8" y="190" width="904" height="62" rx="4" fill="#3E8687"/>
+          <text x="34" y="227" font-size="15" font-weight="700" fill="#FFFFFF">Quality</text>
+          <text x="878" y="227" font-size="12" text-anchor="end" fill="#EAF6F6">Schema Validation, Data Versioning, Drift Checks</text>
+          <rect x="8" y="260" width="904" height="62" rx="4" fill="#7FB8B9"/>
+          <text x="34" y="297" font-size="15" font-weight="700" fill="#0B1520">Infrastructure</text>
+          <text x="878" y="297" font-size="12" text-anchor="end" fill="#0B1520">Compute, CI/CD, Containerization, Monitoring</text>
+          <rect x="8" y="330" width="904" height="62" rx="4" fill="#C6E1E1"/>
+          <text x="34" y="367" font-size="15" font-weight="700" fill="#0B1520">Governance</text>
+          <text x="878" y="367" font-size="12" text-anchor="end" fill="#0B1520">Data Governance, Data Privacy, Security, Catalog</text>
+          <text x="460" y="422" font-size="12.5" text-anchor="middle" fill="#64748B">Every layer builds on the one below it — without a solid base, no GenAI application will hold up.</text>
+        </svg>
+      </div>
+      <figcaption>Fig. 2 — The five layers of an MLOps pipeline, from the governance foundation to the GenAI application.</figcaption>
+    </figure>
+
+    <div class="layer-list">
+      <div class="layer"><div class="name">1 · Governance</div><div class="desc">Data governance, data lake/mesh, data privacy, user management, data catalog, security — the foundation everything else stands on.</div></div>
+      <div class="layer"><div class="name">2 · Infrastructure</div><div class="desc">From data ingestion to compute resources (CPU/GPU), CI/CD, and containerization through to infrastructure monitoring.</div></div>
+      <div class="layer"><div class="name">3 · Quality</div><div class="desc">Schema validation, statistical tests, data versioning, deduplication, plausibility checks at the field and relationship level.</div></div>
+      <div class="layer"><div class="name">4 · ML &amp; AI</div><div class="desc">Model registry, feature store, automated model tests, model monitoring, one-click deployment.</div></div>
+      <div class="layer"><div class="name">5 · GenAI</div><div class="desc">Vector database, embedding and LLM selection, guardrails, observability, prompt management, and agent architectures.</div></div>
+    </div>
+
+    <p>Every layer builds on the previous one. Starting GenAI applications without first solving governance and data quality means building on an unstable foundation — which explains a good part of the failure rates cited at the start.</p>
+  </section>
+
+  <section id="empfehlungen">
+    <h2>Practical Recommendations</h2>
+    <p>A few clear guardrails emerge from multiple projects:</p>
+    <ul class="checklist">
+      <li>Start by building a solid understanding of current and foreseeable future requirements — and use that to find the right balance between standard and custom solutions.</li>
+      <li>Design the pipeline so individual components remain swappable. Tools and vendors evolve fast.</li>
+      <li>Start early and small (proof of concept), then expand continuously — fail fast rather than big bang.</li>
+      <li>For recurring requirements, look for generic solutions rather than one-off fixes.</li>
+      <li>Allow enough time for data governance — it's routinely underestimated in practice, especially when rushing into LLMs and GenAI.</li>
+    </ul>
+  </section>
+
+  <blockquote>MLOps isn't another tool — it's an operating discipline: the consistent application of proven DevOps principles to the added complexity of models and data.</blockquote>
+
+  <section id="fazit">
+    <h2>Conclusion</h2>
+    <p>Companies that get this foundation right move noticeably faster and more reliably from idea to production — and avoid most of the costs that would otherwise only surface after launch.</p>
+  </section>
+
+  <div class="cta">
+    <div>
+      <h3>Let's talk about your data and AI platform.</h3>
+      <p>Tell us what you're building or modernizing — we'll tell you honestly whether we're the right fit.</p>
+    </div>
+    <div class="btns">
+      <a class="btn btn-primary" href="mailto:info@datics-consulting.com?subject=Article%20on%20Datics%20website%20-%20MLOps%20in%20Practice">Get in touch</a>
+      <a class="btn btn-ghost" href="https://datics.consulting/">Visit website</a>
+    </div>
+  </div>
+
+  <div class="author-box">
+    <div>
+      <h4>Eric Joachim Liese</h4>
+      <div class="role">Head of Growth — Partnerships &amp; Strategy, Datics Consulting</div>
+      <p>Datics is a boutique consultancy for industrial companies that need scalable, production-ready data and AI platforms — not another slide deck. Contact: <a href="mailto:info@datics-consulting.com?subject=Article%20on%20Datics%20website%20-%20MLOps%20in%20Practice" style="color:var(--accent-deep); font-weight:600;">info@datics-consulting.com</a></p>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <a href="https://datics.consulting/" class="footer-brand">
+      <svg viewBox="0 0 30 34" width="16" height="18" style="display:block;">
+        <rect x="2" y="2" width="6" height="6" fill="#9FB4BC"></rect>
+        <rect x="12" y="2" width="6" height="6" fill="#9FB4BC"></rect>
+        <rect x="2" y="10" width="6" height="6" fill="#9FB4BC"></rect>
+        <rect x="22" y="10" width="6" height="6" fill="#9FB4BC"></rect>
+        <rect x="2" y="18" width="6" height="6" fill="#9FB4BC"></rect>
+        <rect x="22" y="18" width="6" height="6" fill="#9FB4BC"></rect>
+        <rect x="2" y="26" width="6" height="6" fill="#9FB4BC"></rect>
+        <rect x="12" y="26" width="6" height="6" fill="#5FB3B3"></rect>
+      </svg>
+      <span class="word">Datics <span>Consulting</span></span>
+    </a>
+    <span class="footer-copy">© 2026 Datics Consulting · <a href="https://datics.consulting/#impressum" style="color:inherit;">Impressum</a> · <a href="../privacy/index.html" style="color:inherit;">Privacy</a></span>
+  </div>
+</footer>
+
+
+<script>
+  document.querySelectorAll('.nav-dropdown-trigger').forEach(function (btn) {
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var dropdown = btn.closest('.nav-dropdown');
+      var isOpen = dropdown.classList.toggle('open');
+      btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+  });
+  document.addEventListener('click', function () {
+    document.querySelectorAll('.nav-dropdown.open').forEach(function (d) {
+      d.classList.remove('open');
+      d.querySelector('.nav-dropdown-trigger').setAttribute('aria-expanded', 'false');
+    });
+  });
+</script>
+</body>
+</html>

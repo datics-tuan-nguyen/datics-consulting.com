@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Governance: The Foundation Every AI Platform Depends On — Datics Consulting</title>
+<meta name="description" content="Why data governance is the least glamorous and most decisive layer of any AI platform — and what it actually takes to get right. A piece by Eric Joachim Liese, Datics Consulting.">
+<link href="../fonts/inter.css" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="../favicon-dark.svg">
+<style>
+  :root{
+    --ink:#101828;
+    --ink-soft:#475569;
+    --bg:#FFFFFF;
+    --bg-deep:#0B1520;
+    --surface:#F6F8FA;
+    --border:#E4E9EF;
+    --accent:#1E5F74;
+    --accent-deep:#123C49;
+    --accent-soft:#E3EFEF;
+    --inverse:#EAF1F3;
+    --inverse-soft:#9FB4BC;
+    --accent-bright:#5FB3B3;
+    --max:920px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    color:var(--ink);
+    background:var(--bg);
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;}
+  img,svg{max-width:100%;height:auto;display:block;}
+
+  /* ---------- NAV ---------- */
+  header.nav{
+    position:sticky; top:0; z-index:50;
+    background:rgba(11,21,32,0.92);
+    backdrop-filter:saturate(140%) blur(8px);
+    border-bottom:1px solid rgba(255,255,255,0.08);
+  }
+  .nav-inner{
+    max-width:1120px; margin:0 auto;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 32px;
+  }
+  .wordmark{
+    color:#fff; text-decoration:none;
+    display:flex; align-items:center; gap:8px;
+  }
+  .wordmark .word{font-weight:800; letter-spacing:-0.01em; font-size:16.5px; color:#fff;}
+  .wordmark .word span{color:var(--inverse-soft); font-weight:500;}
+  nav.links{display:flex; gap:30px; align-items:center;}
+  nav.links a{
+    color:var(--inverse-soft); text-decoration:none; font-size:14px; font-weight:500;
+    transition:color .15s ease;
+  }
+  nav.links a:hover{color:#fff;}
+  /* Resources dropdown */
+  .nav-dropdown{position:relative;}
+  .nav-dropdown-trigger{
+    background:none; border:none; cursor:pointer; padding:0;
+    display:inline-flex; align-items:center; gap:6px;
+    color:var(--inverse-soft); font-size:14px; font-weight:500; font-family:inherit;
+  }
+  .nav-dropdown-trigger:hover, .nav-dropdown.open .nav-dropdown-trigger{color:#fff;}
+  .nav-dropdown-caret{transition:transform .15s ease; flex-shrink:0;}
+  .nav-dropdown.open .nav-dropdown-caret{transform:rotate(180deg);}
+  .nav-dropdown-menu{
+    position:absolute; top:100%; left:50%; transform:translateX(-50%);
+    padding-top:16px; /* bridges trigger-to-menu gap so hover doesn't drop */
+    display:none;
+    z-index:60;
+  }
+  .nav-dropdown.open .nav-dropdown-menu{display:block;}
+  .nav-dropdown-menu-inner{
+    background:#111F2E; border:1px solid #1E2E3D; border-radius:10px;
+    padding:8px; min-width:190px;
+    display:flex; flex-direction:column; gap:2px;
+    box-shadow:0 16px 36px rgba(0,0,0,0.4);
+  }
+  .nav-dropdown-menu a{
+    color:var(--inverse-soft); font-size:14px; font-weight:500; text-decoration:none;
+    padding:9px 12px; border-radius:6px; display:block;
+  }
+  .nav-dropdown-menu a:hover{background:rgba(255,255,255,0.07); color:#fff;}
+  @media (hover:hover){
+    .nav-dropdown:hover .nav-dropdown-menu{display:block;}
+    .nav-dropdown:hover .nav-dropdown-caret{transform:rotate(180deg);}
+  }
+
+  .nav-cta{
+    display:inline-flex; align-items:center; gap:8px;
+    background:var(--accent-bright); color:#08222A !important; padding:13px 24px;
+    border-radius:9px; font-size:14.5px; font-weight:600; text-decoration:none;
+  }
+  .nav-cta:hover{background:#4FA0A0;}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    background:
+      radial-gradient(1100px 480px at 15% -10%, rgba(30,95,116,0.35), transparent 60%),
+      var(--bg-deep);
+    color:#fff;
+    padding:76px 28px 64px;
+  }
+  .hero-inner{max-width:var(--max); margin:0 auto;}
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-size:12.5px; font-weight:700; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--inverse-soft);
+    border:1px solid rgba(255,255,255,0.18);
+    padding:6px 12px; border-radius:100px;
+    margin-bottom:22px;
+  }
+  .eyebrow::before{content:""; width:6px; height:6px; border-radius:50%; background:#5FB3B3;}
+  h1{
+    font-size:clamp(30px, 4.4vw, 46px);
+    line-height:1.14;
+    letter-spacing:-0.02em;
+    font-weight:800;
+    margin:0 0 20px;
+    max-width:16ch;
+  }
+  .hero-sub{
+    font-size:18px; color:var(--inverse-soft); max-width:58ch; margin:0 0 32px; font-weight:400;
+  }
+  .byline{
+    display:flex; align-items:center; gap:12px;
+    padding-top:26px; border-top:1px solid rgba(255,255,255,0.14);
+    font-size:14px; color:var(--inverse-soft);
+  }
+  .byline strong{color:#fff; font-weight:600;}
+  .avatar{
+    width:38px; height:38px; border-radius:50%;
+    background:linear-gradient(135deg, var(--accent), #2E8B8B);
+    display:flex; align-items:center; justify-content:center;
+    color:#fff; font-weight:700; font-size:14px; flex-shrink:0;
+  }
+  .avatar-photo{
+    width:38px; height:38px; border-radius:50%; object-fit:cover; object-position:center 15%;
+    flex-shrink:0; border:2px solid rgba(255,255,255,0.15);
+  }
+  .avatar-photo-lg{width:52px; height:52px;}
+
+  /* ---------- LAYOUT ---------- */
+  main{max-width:var(--max); margin:0 auto; padding:0 28px;}
+  .lede{
+    font-size:19px; color:var(--ink); margin:48px 0 8px; font-weight:500; line-height:1.55;
+  }
+
+  /* stat cards */
+  .stats{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:14px;
+    margin:28px 0 46px;
+  }
+  .stat-card{
+    background:var(--surface); border:1px solid var(--border); border-radius:10px;
+    padding:20px 18px;
+    margin-bottom:14px;
+  }
+  .stat-num{font-size:26px; font-weight:800; color:var(--accent-deep); letter-spacing:-0.01em;}
+  .stat-label{font-size:13.5px; color:var(--ink-soft); margin-top:6px; line-height:1.5;}
+
+  section{margin:56px 0;}
+  h2{
+    font-size:26px; font-weight:800; letter-spacing:-0.01em; color:var(--ink);
+    margin:0 0 18px; scroll-margin-top:90px;
+  }
+  p{font-size:16.5px; color:#2B3646; margin:0 0 16px;}
+  .lead-in{font-size:16.5px; color:#2B3646;}
+
+  figure{margin:32px 0;}
+  figure .frame{
+    background:var(--surface); border:1px solid var(--border); border-radius:12px;
+    padding:22px 18px;
+  }
+  figcaption{
+    text-align:center; font-size:13.5px; color:var(--ink-soft); font-style:italic; margin-top:12px;
+  }
+
+  .reason-grid{display:grid; gap:14px; margin:24px 0;}
+  .reason{
+    display:flex; gap:16px; padding:18px 20px; border:1px solid var(--border); border-radius:10px; background:#fff;
+  }
+  .reason .num{
+    flex-shrink:0; width:32px; height:32px; border-radius:8px; background:var(--accent-soft);
+    color:var(--accent-deep); font-weight:700; font-size:14px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .reason h3{font-size:15.5px; margin:0 0 4px; font-weight:700;}
+  .reason p{font-size:15px; margin:0; color:var(--ink-soft);}
+
+  .layer-list{display:grid; gap:10px; margin:22px 0 8px;}
+  .layer{
+    display:grid; grid-template-columns:150px 1fr; gap:18px;
+    padding:14px 18px; border-radius:8px; border:1px solid var(--border);
+    align-items:baseline;
+  }
+  .layer .name{font-weight:700; font-size:14.5px; color:var(--accent-deep);}
+  .layer .desc{font-size:14.5px; color:var(--ink-soft);}
+
+  .checklist{list-style:none; margin:20px 0; padding:0; display:grid; gap:12px;}
+  .checklist li{
+    display:flex; gap:12px; align-items:flex-start; font-size:15.5px; color:#2B3646;
+  }
+  .checklist li::before{
+    content:"✓"; flex-shrink:0; width:22px; height:22px; border-radius:50%;
+    background:var(--accent); color:#fff; font-size:12px; font-weight:700;
+    display:flex; align-items:center; justify-content:center; margin-top:2px;
+  }
+
+  blockquote{
+    margin:40px 0; padding:28px 30px; background:var(--accent-deep); color:#fff;
+    border-radius:12px; font-size:19px; font-weight:600; line-height:1.5; letter-spacing:-0.005em;
+  }
+
+  /* ---------- CTA / AUTHOR ---------- */
+  .cta{
+    margin:64px 0 0; padding:40px 32px; border-radius:16px;
+    background:var(--bg-deep); color:#fff;
+    display:grid; grid-template-columns:1fr auto; gap:24px; align-items:center;
+  }
+  .cta h3{margin:0 0 8px; font-size:21px; font-weight:800;}
+  .cta p{margin:0; color:var(--inverse-soft); font-size:15px; max-width:48ch;}
+  .cta .btns{display:flex; gap:12px; flex-wrap:wrap;}
+  .btn{
+    display:inline-flex; align-items:center; gap:8px;
+    padding:12px 20px; border-radius:8px; font-size:14.5px; font-weight:600;
+    text-decoration:none; white-space:nowrap;
+  }
+  .btn-primary{background:var(--accent); color:#fff;}
+  .btn-primary:hover{background:#286f86;}
+  .btn-ghost{border:1px solid rgba(255,255,255,0.25); color:#fff;}
+  .btn-ghost:hover{border-color:rgba(255,255,255,0.5);}
+
+  .author-box{
+    display:flex; gap:16px; align-items:flex-start;
+    margin:56px 0 20px; padding-top:32px; border-top:1px solid var(--border);
+  }
+  .author-box .avatar{width:52px; height:52px; font-size:17px;}
+  .author-box h4{margin:0 0 2px; font-size:15.5px; font-weight:700;}
+  .author-box .role{font-size:13.5px; color:var(--ink-soft); margin-bottom:8px;}
+  .author-box p{font-size:14.5px; color:var(--ink-soft); margin:0;}
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    background:var(--bg-deep); color:var(--inverse-soft);
+    padding:32px 0;
+  }
+  .footer-inner{
+    max-width:1120px; margin:0 auto; padding:0 32px;
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;
+  }
+  .footer-brand{display:flex; align-items:center; gap:8px; text-decoration:none;}
+  .footer-brand .word{font-weight:800; font-size:15px; color:#fff; letter-spacing:-0.01em;}
+  .footer-brand .word span{color:var(--inverse-soft); font-weight:500;}
+  .footer-copy{font-size:0.78rem; letter-spacing:.05em; color:var(--inverse-soft); text-transform:uppercase; font-weight:600;}
+
+  @media (max-width:640px){
+    .stats{grid-template-columns:1fr;}
+    .layer{grid-template-columns:1fr; gap:4px;}
+    .cta{grid-template-columns:1fr; text-align:left;}
+    nav.links{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a class="wordmark" href="https://datics.consulting/">
+      <svg viewBox="0 0 30 34" width="20" height="24" style="display:block;">
+        <rect x="2" y="2" width="6" height="6" fill="#FFFFFF"></rect>
+        <rect x="12" y="2" width="6" height="6" fill="#FFFFFF"></rect>
+        <rect x="2" y="10" width="6" height="6" fill="#FFFFFF"></rect>
+        <rect x="22" y="10" width="6" height="6" fill="#FFFFFF"></rect>
+        <rect x="2" y="18" width="6" height="6" fill="#FFFFFF"></rect>
+        <rect x="22" y="18" width="6" height="6" fill="#FFFFFF"></rect>
+        <rect x="2" y="26" width="6" height="6" fill="#FFFFFF"></rect>
+        <rect x="12" y="26" width="6" height="6" fill="#5FB3B3"></rect>
+      </svg>
+      <span class="word">Datics <span>Consulting</span></span>
+    </a>
+    <nav class="links">
+      <a href="https://datics.consulting/#who">Who we help</a>
+      <a href="https://datics.consulting/#services">What we do</a>
+    <div class="nav-dropdown">
+      <button type="button" class="nav-dropdown-trigger" aria-haspopup="true" aria-expanded="false">
+        Resources
+        <svg class="nav-dropdown-caret" width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="nav-dropdown-menu">
+        <div class="nav-dropdown-menu-inner">
+          <a href="../case-studies/">Case Studies</a>
+          <a href="index.html">Articles</a>
+        </div>
+      </div>
+    </div>
+    </nav>
+    <a class="nav-cta" href="mailto:info@datics-consulting.com?subject=Inquiry%20via%20Datics%20website">Get in touch</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <span class="eyebrow">Insights — Data Governance</span>
+    <h1>Data Governance Is the Layer Every AI Platform Quietly Depends On</h1>
+    <p class="hero-sub">It rarely gets a headline, a demo, or a budget line of its own — but weak governance is why so many GenAI and ML initiatives stall, drift, or quietly lose people's trust.</p>
+    <div class="byline">
+      <div>
+        <strong>Eric Joachim Liese</strong> — Head of Growth, Partnerships &amp; Strategy · Datics Consulting
+      </div>
+    </div>
+  </div>
+</section>
+
+<main>
+
+  <p class="lede">Governance is usually the least glamorous line item on any AI roadmap — and the first one to get cut when timelines tighten. That's a mistake.</p>
+
+  <div class="stats">
+    <div class="stat-card">
+      <div class="stat-num">56&nbsp;%</div>
+      <div class="stat-label">of customers notice a decline in service quality from companies cutting corners on AI initiatives (Forrester).</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">&gt;50&nbsp;%</div>
+      <div class="stat-label">of AI investments deliver lower ROI than planned, due in part to rework, error correction, and compliance fines (IBM CFO survey, 2025).</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">72&nbsp;%</div>
+      <div class="stat-label">of companies deploy off-the-shelf GenAI solutions without adapting them — including their approach to governance (Gartner, 2024).</div>
+    </div>
+  </div>
+
+  <p>None of these numbers are really about models. They're about what happens when data governance is missing, underfunded, or bolted on after the fact — and someone downstream pays for it, in trust, in rework, or in fines.</p>
+
+  <section id="messy-office">
+    <h2>The Messy Office Problem</h2>
+    <p>Picture two offices. In the first, every drawer is labeled, every file has an owner, and you can find what you need in seconds. In the second: piles of paper, no labels, and three people who "just know where things are" — until they leave the company.</p>
+    <p>Nobody would choose to work in the second office. Yet that's exactly how most organizations run their data: scattered across systems, undocumented, owned by whoever happens to remember where it came from.</p>
+    <p>Data governance is the unglamorous discipline of turning the second office into the first — knowing what data exists, who owns it, who's allowed to touch it, and where to find it. Skip it, and every layer built on top — quality checks, ML pipelines, GenAI applications — inherits the same chaos, just one level removed.</p>
+  </section>
+
+  <section id="components">
+    <h2>What Data Governance Actually Covers</h2>
+    <p>In practice, governance breaks down into six concrete components — not abstract policy, but things a team can actually build and own:</p>
+
+    <div class="reason-grid">
+      <div class="reason">
+        <div class="num">1</div>
+        <div>
+          <h3>Data Governance</h3>
+          <p>Decision rights and policy: who is accountable for a dataset's definition, quality, and lifecycle — and what happens when something changes.</p>
+        </div>
+      </div>
+      <div class="reason">
+        <div class="num">2</div>
+        <div>
+          <h3>Data Lake / Mesh</h3>
+          <p>Where data actually lives, and whether it's centralized or federated by domain — the physical (or logical) home for everything else to point to.</p>
+        </div>
+      </div>
+      <div class="reason">
+        <div class="num">3</div>
+        <div>
+          <h3>Data Protection</h3>
+          <p>Encryption, anonymization, and handling of sensitive or regulated data — designed in from the start, not retrofitted after an audit finding.</p>
+        </div>
+      </div>
+      <div class="reason">
+        <div class="num">4</div>
+        <div>
+          <h3>User Management</h3>
+          <p>Who can access what, and how that access is granted, reviewed, and revoked — especially as teams grow and roles change.</p>
+        </div>
+      </div>
+      <div class="reason">
+        <div class="num">5</div>
+        <div>
+          <h3>Data Catalog</h3>
+          <p>A searchable inventory of what data exists, what it means, and where it comes from — the difference between "someone knows" and "anyone can find out."</p>
+        </div>
+      </div>
+      <div class="reason">
+        <div class="num">6</div>
+        <div>
+          <h3>Security</h3>
+          <p>The technical controls that enforce all of the above in practice — policy without enforcement is just documentation.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="scale">
+    <h2>Why It Gets Harder, Not Easier, at Scale</h2>
+    <p>Governance debt compounds. Three patterns show up again and again in real projects:</p>
+    <p><strong>Hundreds of functional users, thousands of roles.</strong> Access management stops being a spreadsheet problem well before an organization feels "large." Manual permission tracking quietly turns into either over-permissioned chaos or a bottleneck that blocks legitimate work.</p>
+    <p><strong>High turnover in data teams.</strong> Undocumented, tribal knowledge about what a dataset means or where it came from walks out the door with the person who knew it. A catalog is what's left behind when they go.</p>
+    <p><strong>Off-the-shelf governance tooling breaks down for the same reason a generic MLOps pipeline does.</strong> Real organizations have heterogeneous data — fast- and slow-moving, structured and unstructured — that a rigid, one-size-fits-all access model can't cleanly represent.</p>
+
+    <figure>
+      <div class="frame">
+<svg viewBox="0 0 920 460" xmlns="http://www.w3.org/2000/svg" font-family="Inter, Helvetica, Arial, sans-serif">
+  <text x="460" y="22" font-size="12.5" text-anchor="middle" fill="#64748B" letter-spacing="0.02em">THE OTHER FOUR LAYERS — COMPRESSED</text>
+
+  <rect x="8" y="34" width="904" height="20" rx="3" fill="#123C49" opacity="0.55"/>
+  <text x="24" y="48" font-size="10.5" font-weight="600" fill="#CFE4E4">GenAI</text>
+
+  <rect x="8" y="58" width="904" height="20" rx="3" fill="#1E5F74" opacity="0.55"/>
+  <text x="24" y="72" font-size="10.5" font-weight="600" fill="#DCEEEE">ML &amp; AI</text>
+
+  <rect x="8" y="82" width="904" height="20" rx="3" fill="#3E8687" opacity="0.55"/>
+  <text x="24" y="96" font-size="10.5" font-weight="600" fill="#EAF6F6">Quality</text>
+
+  <rect x="8" y="106" width="904" height="20" rx="3" fill="#7FB8B9" opacity="0.55"/>
+  <text x="24" y="120" font-size="10.5" font-weight="600" fill="#0B1520">Infrastructure</text>
+
+  <path d="M460 136 L460 160" stroke="#5FB3B3" stroke-width="2" marker-end="url(#arrowDown)"/>
+  <text x="600" y="152" font-size="10.5" text-anchor="middle" fill="#5FB3B3" font-weight="600">all of it depends on this being right</text>
+
+  <rect x="8" y="172" width="904" height="112" rx="6" fill="#123C49" stroke="#5FB3B3" stroke-width="1.5"/>
+  <text x="34" y="222" font-size="24" font-weight="700" fill="#FFFFFF">Governance</text>
+  <text x="34" y="252" font-size="13" fill="#AEB8C1">The foundation layer — where every other layer starts</text>
+
+  <g font-size="11.5" font-weight="600">
+    <rect x="34" y="308" width="185" height="34" rx="17" fill="#0B1520" stroke="#2E3944"/>
+    <text x="126" y="330" text-anchor="middle" fill="#EAF1F3">Data Governance</text>
+
+    <rect x="235" y="308" width="185" height="34" rx="17" fill="#0B1520" stroke="#2E3944"/>
+    <text x="327" y="330" text-anchor="middle" fill="#EAF1F3">Data Lake / Mesh</text>
+
+    <rect x="436" y="308" width="185" height="34" rx="17" fill="#0B1520" stroke="#2E3944"/>
+    <text x="528" y="330" text-anchor="middle" fill="#EAF1F3">Data Protection</text>
+
+    <rect x="637" y="308" width="279" height="34" rx="17" fill="#0B1520" stroke="#2E3944"/>
+    <text x="776" y="330" text-anchor="middle" fill="#EAF1F3">User Management</text>
+
+    <rect x="34" y="354" width="279" height="34" rx="17" fill="#0B1520" stroke="#2E3944"/>
+    <text x="173" y="376" text-anchor="middle" fill="#EAF1F3">Data Catalog</text>
+
+    <rect x="325" y="354" width="591" height="34" rx="17" fill="#0B1520" stroke="#2E3944"/>
+    <text x="620" y="376" text-anchor="middle" fill="#EAF1F3">Security</text>
+  </g>
+
+  <text x="460" y="428" font-size="12" text-anchor="middle" fill="#64748B">Six components, one job: make data findable, trustworthy, and safe to use.</text>
+
+  <defs>
+    <marker id="arrowDown" markerWidth="10" markerHeight="10" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#5FB3B3"/></marker>
+  </defs>
+</svg>
+      </div>
+      <figcaption>Fig. 1 — Every other layer of an AI platform compresses down to a dependency on this one being right.</figcaption>
+    </figure>
+  </section>
+
+  <section id="recommendations">
+    <h2>Practical Recommendations</h2>
+    <p>A few guardrails that consistently separate governance that works from governance that becomes shelfware:</p>
+    <ul class="checklist">
+      <li>Assign explicit data ownership before you assign tooling — governance is a people and process problem first, a technical one second.</li>
+      <li>Start the catalog with the data your active ML and GenAI use cases actually touch, not a big-bang enterprise-wide inventory.</li>
+      <li>Automate access reviews. Manual permission management doesn't survive a reorg, an acquisition, or ordinary team turnover.</li>
+      <li>Treat compliance — GDPR and industry-specific regulations — as a design input from day one, not a retrofit after an audit finding.</li>
+      <li>Budget real time for this. It's consistently the most underestimated line item on every AI roadmap.</li>
+    </ul>
+  </section>
+
+  <blockquote>Governance is invisible when it works. It's the first thing everyone blames when it doesn't.</blockquote>
+
+  <section id="fazit">
+    <h2>Conclusion</h2>
+    <p>Data governance won't show up in a product demo. It won't produce a dashboard or a model. But every layer built on top of it — quality, infrastructure, ML, GenAI — silently depends on it being right. Get it right, and the rest of the platform earns the trust it needs to actually be used. Get it wrong, and no amount of model sophistication will fix it.</p>
+  </section>
+
+  <div class="cta">
+    <div>
+      <h3>Let's talk about your data governance foundation.</h3>
+      <p>Tell us what you're building or modernizing — we'll tell you honestly whether we're the right fit.</p>
+    </div>
+    <div class="btns">
+      <a class="btn btn-primary" href="mailto:info@datics-consulting.com?subject=Article%20on%20Datics%20website%20-%20Data%20Governance">Get in touch</a>
+      <a class="btn btn-ghost" href="https://datics.consulting/">Visit website</a>
+    </div>
+  </div>
+
+  <div class="author-box">
+    <div>
+      <h4>Eric Joachim Liese</h4>
+      <div class="role">Head of Growth — Partnerships &amp; Strategy, Datics Consulting</div>
+      <p>Datics is a boutique consultancy for industrial companies that need scalable, production-ready data and AI platforms — not another slide deck. Contact: <a href="mailto:info@datics-consulting.com?subject=Article%20on%20Datics%20website%20-%20Data%20Governance" style="color:var(--accent-deep); font-weight:600;">info@datics-consulting.com</a></p>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <a href="https://datics.consulting/" class="footer-brand">
+      <svg viewBox="0 0 30 34" width="16" height="18" style="display:block;">
+        <rect x="2" y="2" width="6" height="6" fill="#9FB4BC"></rect>
+        <rect x="12" y="2" width="6" height="6" fill="#9FB4BC"></rect>
+        <rect x="2" y="10" width="6" height="6" fill="#9FB4BC"></rect>
+        <rect x="22" y="10" width="6" height="6" fill="#9FB4BC"></rect>
+        <rect x="2" y="18" width="6" height="6" fill="#9FB4BC"></rect>
+        <rect x="22" y="18" width="6" height="6" fill="#9FB4BC"></rect>
+        <rect x="2" y="26" width="6" height="6" fill="#9FB4BC"></rect>
+        <rect x="12" y="26" width="6" height="6" fill="#5FB3B3"></rect>
+      </svg>
+      <span class="word">Datics <span>Consulting</span></span>
+    </a>
+    <span class="footer-copy">© 2026 Datics Consulting · <a href="https://datics.consulting/#impressum" style="color:inherit;">Impressum</a> · <a href="../privacy/index.html" style="color:inherit;">Privacy</a></span>
+  </div>
+</footer>
+
+
+<script>
+  document.querySelectorAll('.nav-dropdown-trigger').forEach(function (btn) {
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var dropdown = btn.closest('.nav-dropdown');
+      var isOpen = dropdown.classList.toggle('open');
+      btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+  });
+  document.addEventListener('click', function () {
+    document.querySelectorAll('.nav-dropdown.open').forEach(function (d) {
+      d.classList.remove('open');
+      d.querySelector('.nav-dropdown-trigger').setAttribute('aria-expanded', 'false');
+    });
+  });
+</script>
+</body>
+</html>
